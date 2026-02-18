@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Calendar API</title>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: monospace;
+            margin: 40px;
+        }
+
+        h1,
+        h2 {
+            color: #333;
+        }
+
+        .endpoint {
+            margin: 20px 0;
+        }
+
+        .method {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .post {
+            color: blue;
+        }
+
+        .get {
+            color: green;
+        }
+
+        code {
+            background: #f5f5f5;
+            padding: 2px 5px;
+        }
+
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            overflow-x: auto;
+        }
+
+        hr {
+            border: 1px solid #eee;
+        }
+
+        .port-info {
+            background: #e8f4f8;
+            padding: 10px;
+            margin: 10px 0;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const port = window.location.port || '8080';
+            const examples = document.querySelectorAll('code, pre');
+            examples.forEach(function (el) {
+                el.textContent = el.textContent.replace(/localhost:8080/g, 'localhost:' + port);
+            });
+            const portInfo = document.getElementById('port-info');
+            if (portInfo) portInfo.textContent = 'Current port: ' + port;
+        });
+    </script>
+</head>
+
+<body>
+    <h1>Calendar Events API</h1>
+    <div class="port-info" id="port-info"></div>
+
+    <h2>POST Endpoints</h2>
+
+    <div class="endpoint">
+        <h3><span class="method post">POST</span> /create_event</h3>
+        <p>Create new event (simple)</p>
+        <pre><code>curl -X POST http://localhost:8080/create_event \
+  -H "Content-Type: application/json" \
+  -d '{"user_id": 1, "date": "2024-12-31", "title": "New Year"}'</code></pre>
+
+        <p>Create event with reminder</p>
+        <pre><code>curl -X POST http://localhost:8080/create_event \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": 1,
+    "title": "Meeting",
+    "start_at": "2026-02-17T12:00:00+01:00",
+    "has_reminder": true,
+    "remind_at": "2026-02-17T11:55:00+01:00"
+  }'</code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method post">POST</span> /update_event</h3>
+        <pre><code>curl -X POST http://localhost:8080/update_event \
+  -H "Content-Type: application/json" \
+  -d '{"id": 1, "title": "Updated title"}'</code></pre>
+
+        <p>Disable reminder</p>
+        <pre><code>curl -X POST http://localhost:8080/update_event \
+  -H "Content-Type: application/json" \
+  -d '{"id": 1, "has_reminder": false}'</code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method post">POST</span> /delete_event</h3>
+        <pre><code>curl -X POST http://localhost:8080/delete_event \
+  -H "Content-Type: application/json" \
+  -d '{"id": 1}'</code></pre>
+    </div>
+
+    <hr>
+
+    <h2>GET Endpoints</h2>
+
+    <div class="endpoint">
+        <h3><span class="method get">GET</span> /events_for_day</h3>
+        <pre><code>curl "http://localhost:8080/events_for_day?user_id=1&date=2024-12-31"</code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method get">GET</span> /events_for_week</h3>
+        <pre><code>curl "http://localhost:8080/events_for_week?user_id=1&date=2024-12-31"</code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method get">GET</span> /events_for_month</h3>
+        <pre><code>curl "http://localhost:8080/events_for_month?user_id=1&date=2024-12-01"</code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h3><span class="method get">GET</span> /health</h3>
+        <pre><code>curl http://localhost:8080/health</code></pre>
+    </div>
+
+    <hr>
+
+    <h2>Run</h2>
+    <pre><code># archive old events every minute, keep 7 days
+go run cmd/server/main.go -port=8080 -archive_every=1m -archive_retention_days=7</code></pre>
+
+    <h2>Reminder output</h2>
+    <p>Reminder worker logs to stdout (async logger):</p>
+    <pre><code>[REMINDER] scheduled ...
+[REMINDER] FIRE ...</code></pre>
+</body>
+
+</html>
